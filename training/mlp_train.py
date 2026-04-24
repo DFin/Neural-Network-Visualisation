@@ -20,8 +20,6 @@ import torch.optim as optim
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms
 
-MNIST_MEAN = 0.1307
-MNIST_STD = 0.3081
 BASE_DATASET_SIZE = 60_000
 
 
@@ -175,7 +173,7 @@ def build_network_payload(layers: Sequence[LayerMetadata]) -> dict[str, Any]:
         ],
         "input_dim": layers[0].weight_shape[1],
         "output_dim": layers[-1].bias_shape[0],
-        "normalization": {"mean": MNIST_MEAN, "std": MNIST_STD},
+        "normalization": {"mean": 0.0, "std": 1.0},
     }
 
 
@@ -379,12 +377,7 @@ def main() -> None:
 
     model = SmallMLP(28 * 28, hidden_dims).to(device)
 
-    transform = transforms.Compose(
-        [
-            transforms.ToTensor(),
-            transforms.Normalize((MNIST_MEAN,), (MNIST_STD,)),
-        ]
-    )
+    transform = transforms.ToTensor()
     train_dataset = datasets.MNIST(args.data_dir, train=True, download=True, transform=transform)
     test_dataset = datasets.MNIST(args.data_dir, train=False, download=True, transform=transform)
 
